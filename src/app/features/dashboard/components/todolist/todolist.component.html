@@ -1,0 +1,154 @@
+<div class="todo-container">
+  <header class="header">
+    <div class="header-content">
+      <div>
+        <h1>Mes Tâches</h1>
+        <p class="user-email">{{ currentUser }}</p>
+      </div>
+      <button class="btn-logout" (click)="logout()">
+        Déconnexion
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="filter-tabs">
+      <button 
+        [class.active]="filterView === 'all'"
+        (click)="filterView = 'all'"
+        class="tab-btn">
+        Toutes
+      </button>
+      <button 
+        [class.active]="filterView === 'active'"
+        (click)="filterView = 'active'"
+        class="tab-btn">
+        En cours
+      </button>
+      <button 
+        [class.active]="filterView === 'completed'"
+        (click)="filterView = 'completed'"
+        class="tab-btn">
+        Terminées
+      </button>
+    </div>
+
+    <button class="btn-add" (click)="openAddForm()">
+      + Ajouter une tâche
+    </button>
+
+    <div class="todo-list">
+      <div *ngFor="let todo of displayedTodos$ | async" 
+           class="todo-card"
+           [class.completed]="todo.completed">
+        
+        <div class="todo-header">
+          <div class="todo-check">
+            <input 
+              type="checkbox" 
+              [checked]="todo.completed"
+              (change)="toggleComplete(todo.id)"
+              [id]="'check-' + todo.id">
+            <label [for]="'check-' + todo.id"></label>
+          </div>
+          <h3 class="todo-title">{{ todo.title }}</h3>
+          <span class="priority-badge" [ngClass]="getPriorityClass(todo.priority)">
+            {{ getPriorityLabel(todo.priority) }}
+          </span>
+        </div>
+
+        <p class="todo-description">{{ todo.description }}</p>
+
+        <div class="todo-footer">
+          <div class="todo-date">
+            📅 {{ todo.dueDate | date: 'dd/MM/yyyy' }}
+          </div>
+          <div class="todo-actions">
+            <button class="btn-edit" (click)="openEditForm(todo)">
+              ✏️ Modifier
+            </button>
+            <button class="btn-delete" (click)="deleteTodo(todo.id)">
+              🗑️ Supprimer
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="(displayedTodos$ | async)?.length === 0" class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>Aucune tâche</h3>
+        <p>Commencez par ajouter une nouvelle tâche</p>
+      </div>
+    </div>
+  </main>
+
+  <div *ngIf="showAddForm" class="modal-overlay" (click)="closeForm()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingTodo ? 'Modifier la tâche' : 'Nouvelle tâche' }}</h2>
+        <button class="btn-close" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveTodo()">
+        <div class="form-group">
+          <label for="title">Titre *</label>
+          <input 
+            type="text" 
+            id="title"
+            [(ngModel)]="title"
+            name="title"
+            class="form-control"
+            placeholder="Entrez le titre de la tâche"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea 
+            id="description"
+            [(ngModel)]="description"
+            name="description"
+            class="form-control"
+            rows="4"
+            placeholder="Décrivez votre tâche..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="priority">Priorité (1-5)</label>
+            <select 
+              id="priority"
+              [(ngModel)]="priority"
+              name="priority"
+              class="form-control">
+              <option [value]="1">1 - Très basse</option>
+              <option [value]="2">2 - Basse</option>
+              <option [value]="3">3 - Moyenne</option>
+              <option [value]="4">4 - Haute</option>
+              <option [value]="5">5 - Très haute</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="dueDate">Date d'échéance</label>
+            <input 
+              type="date" 
+              id="dueDate"
+              [(ngModel)]="dueDate"
+              name="dueDate"
+              class="form-control">
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeForm()">
+            Annuler
+          </button>
+          <button type="submit" class="btn-save">
+            {{ editingTodo ? 'Mettre à jour' : 'Ajouter' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
